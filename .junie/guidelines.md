@@ -53,9 +53,10 @@ JTAF (Track And Field) is a web application for managing track and field competi
    - Use provided .editorconfig settings
 
 2. **Git Workflow**:
-   - Feature branches from 'develop'
+   - Feature branches from 'main'
    - Pull requests for all changes
    - CI must pass before merge
+   - A release is a tag on 'main' (see README.md)
 
 3. **Database**:
    - Use jOOQ for database access

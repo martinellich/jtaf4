@@ -1,10 +1,11 @@
 name: CI
 
 on:
+  # All branches, but no tags: a tag is a release (see release.yml)
   push:
-    branches-ignore: [ main ]
+    branches: [ '**' ]
   pull_request:
-    branches: [ develop ]
+    branches: [ main ]
 
   workflow_dispatch:
 
@@ -44,15 +45,15 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-maven-
 
-      # The UI header shows which commit runs on test: 4.11.1-SNAPSHOT becomes
-      # e.g. 4.11.1-a1b2c3d. This has to happen before the build because the
-      # version is filtered into application.properties while packaging.
+      # The UI header shows which commit runs on test: the last release plus the
+      # commit, e.g. 4.14.0-a1b2c3d. This has to happen before the build because
+      # the version is filtered into application.properties while packaging.
       - name: Set version from commit
-        if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           set -euo pipefail
-          BASE=$(./mvnw -B help:evaluate -Dexpression=project.version -q -DforceStdout)
-          ./mvnw -B versions:set -DnewVersion="${BASE%-SNAPSHOT}-${GITHUB_SHA::7}" -DgenerateBackupPoms=false
+          LAST_RELEASE=$(git describe --tags --abbrev=0 --match '[0-9]*.[0-9]*.[0-9]*')
+          ./mvnw -B versions:set -DnewVersion="${LAST_RELEASE}-${GITHUB_SHA::7}" -DgenerateBackupPoms=false
 
       - name: Maven Build, Test, and Sonar
         run: ./mvnw -B verify sonar:sonar -Pcoverage -Dsonar.projectKey=martinellich_jtaf4
@@ -62,18 +63,18 @@ jobs:
       # Handed to deploy-test, which deploys exactly the jar that was verified
       # here (.dockerignore lets only this one file into the image context)
       - name: Upload the jar
-        if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v7
         with:
           name: jtaf4-jar
           path: target/jtaf4-*.jar
           retention-days: 1
 
-  # Every green push on develop is deployed to the test environment
+  # Every green push on main is deployed to the test environment
   deploy-test:
     name: Deploy to Fly.io (test)
     needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     # Never run two deploys at once; a single Fly machine is replaced in place
     concurrency: fly-deploy-test

@@ -1,5 +1,5 @@
 # Test environment: second Fly app deployed automatically from every green
-# push on develop (see .github/workflows/ci.yml). Runs against the Neon
+# push on main (see .github/workflows/ci.yml). Runs against the Neon
 # branch "test" of the production database.
 app = 'jtaf4-test'
 primary_region = 'fra'

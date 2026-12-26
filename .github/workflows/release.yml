@@ -1,5 +1,6 @@
 name: Release
 
+# Pushing a tag such as 4.15.0 releases that commit to production
 on:
   push:
     tags:
@@ -29,6 +30,11 @@ jobs:
           key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
           restore-keys: |
             ${{ runner.os }}-maven-
+
+      # The tag is the only place where the release version is defined; the
+      # version in pom.xml is a placeholder
+      - name: Set version from tag
+        run: ./mvnw -B versions:set -DnewVersion="$GITHUB_REF_NAME" -DgenerateBackupPoms=false
 
       - name: Maven Build
         run: ./mvnw -B clean package -Pproduction
