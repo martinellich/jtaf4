@@ -89,7 +89,7 @@ public class ResultCapturingView extends VerticalLayout implements HasDynamicTit
 
 	private final Button editAthlete = new Button();
 
-	private ConfigurableFilterDataProvider<Record5<Long, String, String, String, Long>, Void, String> dataProvider;
+	private final ConfigurableFilterDataProvider<Record5<Long, String, String, String, Long>, Void, String> dataProvider;
 
 	@Nullable private TextField resultTextField;
 
