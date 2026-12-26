@@ -34,6 +34,25 @@ Over the following years JTAF was reimplemeted as a web application and completl
 
 JTAF is available as Software-as-a-Service (SaaS) in the cloud! https://www.jtaf.ch
 
+## Branches and releases
+
+`main` is the only long-lived branch and must always be releasable.
+
+- Changes are made on short-lived branches and merged into `main` with a pull request.
+- Every green build on `main` is deployed to the test environment.
+- A release is a tag on `main`. Pushing the tag deploys to production, and the tag is the version of the release:
+
+  ```bash
+  git switch main && git pull
+  git tag -a 4.15.0 -m "Release 4.15.0"
+  git push origin 4.15.0
+  ```
+
+- For a hotfix while `main` has unreleased work, create a branch from the last tag, fix it there, tag that branch
+  and then merge it into `main`.
+
+The version in `pom.xml` is only a placeholder and is never changed for a release.
+
 ## License
 
 JTAF is developed by Simon Martinelli from [Martinelli LLC](https://martinelli.ch) and is open and free software under GNU GENERAL PUBLIC LICENSE Version 2, June 1991
