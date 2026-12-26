@@ -14,6 +14,7 @@ import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
+import ch.jtaf.ui.util.NotificationUtil;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
@@ -51,6 +52,8 @@ public class SeriesView extends ProtectedView implements HasUrlParameter<Long> {
 	private static final long serialVersionUID = 1L;
 
 	private static final String BLANK = "_blank";
+
+	private static final String APPLICATION_PDF = "application/pdf";
 
 	private final transient CompetitionDAO competitionDAO;
 
@@ -305,7 +308,7 @@ public class SeriesView extends ProtectedView implements HasUrlParameter<Long> {
 			.setKey(COMPETITION.COMPETITION_DATE.getName());
 		competitionsGrid.addColumn(new ComponentRenderer<>(competition -> {
 			var sheetsOrderedByAthlete = new Anchor(event -> {
-				event.setContentType("application/pdf");
+				event.setContentType(APPLICATION_PDF);
 				event.inline("sheets_orderby_athlete" + competition.getId() + ".pdf");
 				event.getOutputStream()
 					.write(numberAndSheetsService.createSheets(competition.getSeriesId(), competition.getId(),
@@ -314,7 +317,7 @@ public class SeriesView extends ProtectedView implements HasUrlParameter<Long> {
 			sheetsOrderedByAthlete.setTarget(BLANK);
 
 			var sheetsOrderedByClub = new Anchor(event -> {
-				event.setContentType("application/pdf");
+				event.setContentType(APPLICATION_PDF);
 				event.inline("sheets_orderby_club" + competition.getId() + ".pdf");
 				event.getOutputStream()
 					.write(numberAndSheetsService.createSheets(competition.getSeriesId(), competition.getId(),
@@ -324,7 +327,7 @@ public class SeriesView extends ProtectedView implements HasUrlParameter<Long> {
 			sheetsOrderedByClub.setTarget(BLANK);
 
 			var numbersOrderedByAthlete = new Anchor(event -> {
-				event.setContentType("application/pdf");
+				event.setContentType(APPLICATION_PDF);
 				event.inline("numbers_orderby_athlete" + competition.getId() + ".pdf");
 				event.getOutputStream()
 					.write(numberAndSheetsService.createNumbers(competition.getSeriesId(), getLocale(),
@@ -333,7 +336,7 @@ public class SeriesView extends ProtectedView implements HasUrlParameter<Long> {
 			numbersOrderedByAthlete.setTarget(BLANK);
 
 			var numbersOrderedByClub = new Anchor(event -> {
-				event.setContentType("application/pdf");
+				event.setContentType(APPLICATION_PDF);
 				event.inline("numbers_orderby_club" + competition.getId() + ".pdf");
 				event.getOutputStream()
 					.write(numberAndSheetsService.createNumbers(competition.getSeriesId(), getLocale(),
@@ -389,7 +392,7 @@ public class SeriesView extends ProtectedView implements HasUrlParameter<Long> {
 			categoriesGrid.addColumn(new ComponentRenderer<>(category -> {
 				var sheet = new Anchor(event -> {
 					if (seriesRecord != null) {
-						event.setContentType("application/pdf");
+						event.setContentType(APPLICATION_PDF);
 						event.inline("sheet" + category.getId() + ".pdf");
 						event.getOutputStream()
 							.write(numberAndSheetsService.createEmptySheets(seriesRecord.getId(), category.getId(),
@@ -416,7 +419,7 @@ public class SeriesView extends ProtectedView implements HasUrlParameter<Long> {
 	private Anchor createCategoriesSheetAnchor() {
 		var categoriesSheet = new Anchor(event -> {
 			if (seriesRecord != null) {
-				event.setContentType("application/pdf");
+				event.setContentType(APPLICATION_PDF);
 				event.inline("categories" + seriesRecord.getId() + ".pdf");
 				event.getOutputStream()
 					.write(categoriesReportService.createCategoriesSheet(seriesRecord.getId(), getLocale()));
@@ -427,6 +430,10 @@ public class SeriesView extends ProtectedView implements HasUrlParameter<Long> {
 		return categoriesSheet;
 	}
 
+	/**
+	 * UC-072 (Assign athlete to series), Step 1, and UC-074 (Import athletes from Excel):
+	 * the athletes grid with its assign, import and remove actions.
+	 */
 	private void createAthletesSection() {
 		athletesGrid = new Grid<>();
 		athletesGrid.setId("athletes-grid");
@@ -501,16 +508,25 @@ public class SeriesView extends ProtectedView implements HasUrlParameter<Long> {
 		}).setTextAlign(ColumnTextAlign.END).setHeader(athleteActions).setAutoWidth(true).setKey("remove-column");
 	}
 
+	/**
+	 * UC-072 (Assign athlete to series), Steps 4-6: enrols the selected athlete into the
+	 * automatically resolved category, or shows the "No matching category" notification
+	 * (A1).
+	 */
 	private void onAthleteSelect(SearchAthleteDialog.AthleteSelectedEvent athleteSelectedEvent) {
 		var athleteRecord = athleteSelectedEvent.getAthleteRecord();
 		if (seriesRecord != null
 				&& categoryAthleteDAO.createCategoryAthlete(athleteRecord, seriesRecord.getId()).isEmpty()) {
-			Notification.show(getTranslation("No.matching.category"), 6000, Notification.Position.TOP_END);
+			NotificationUtil.showInUi(getTranslation("No.matching.category"));
 		}
 
 		refreshAll();
 	}
 
+	/**
+	 * UC-073 (Remove athlete from series): deletes the athlete's enrolment in this
+	 * series.
+	 */
 	private void removeAthleteFromSeries(UpdatableRecord<?> updatableRecord) {
 		var athleteRecord = (AthleteRecord) updatableRecord;
 		if (seriesRecord != null) {
