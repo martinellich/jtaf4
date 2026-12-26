@@ -51,7 +51,7 @@
     <properties>
         <java.version>25</java.version>
 
-        <vaadin.version>25.4.0</vaadin.version>
+        <vaadin.version>25.4.1</vaadin.version>
         <openpdf.version>4.0.1</openpdf.version>
         <poi.version>6.0.1</poi.version>
         <jooq-spring.version>1.2.0</jooq-spring.version>
