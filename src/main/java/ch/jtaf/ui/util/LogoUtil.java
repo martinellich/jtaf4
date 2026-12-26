@@ -23,7 +23,7 @@ public class LogoUtil {
 				double ratio = width / height;
 
 				logo.setSrc(event -> {
-					event.setFileName("logo");
+					event.attachment("logo");
 					event.getOutputStream().write(series.getLogo());
 				});
 				logo.setHeight("60px");
