@@ -28,7 +28,7 @@
 
 ### A1: E-mail already registered
 
-**Trigger:** Step 5 — a user with the same e-mail already exists (confirmed or not).
+**Trigger:** Step 5 — a user with the same e-mail already exists (confirmed or not, regardless of upper and lower case).
 **Flow:**
 
 1. System rejects the request before anything is written.
@@ -42,6 +42,15 @@
 
 1. System marks the invalid fields; the user is not created.
 2. Visitor corrects the input and resubmits at step 4.
+
+### A3: Confirmation e-mail cannot be sent
+
+**Trigger:** Step 7 — the mail server rejects the e-mail or cannot be reached.
+**Flow:**
+
+1. System rolls back the registration; the user is not created.
+2. System shows the message "The confirmation email could not be sent. Your account was not created. Please try again later.".
+3. Visitor stays on the registration form and can resubmit at step 4.
 
 ## Postconditions
 
@@ -60,7 +69,7 @@
 
 ### BR-001: Unique e-mail
 
-E-mail addresses are unique across the whole system.
+E-mail addresses are unique across the whole system, regardless of upper and lower case. New addresses are stored in lower case.
 
 ### BR-002: Password storage
 
@@ -68,4 +77,4 @@ Passwords are stored as BCrypt hashes; the plain text is never persisted.
 
 ### BR-003: Default role
 
-Every newly registered user receives the `USER` role.
+Every newly registered user receives the `USER` role. The group is created by the database migration.

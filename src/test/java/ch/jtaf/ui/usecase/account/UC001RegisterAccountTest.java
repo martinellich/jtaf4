@@ -2,14 +2,21 @@ package ch.jtaf.ui.usecase.account;
 
 import ch.jtaf.ui.AbstractViewTest;
 import ch.jtaf.ui.RegisterView;
+import ch.jtaf.usecase.UseCase;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.textfield.EmailField;
 import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.component.textfield.TextField;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mail.MailSendException;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 
 /**
  * UC-001: Register account.
@@ -17,6 +24,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  * See {@code docs/use_cases/uc-001-register-account.md}.
  */
 class UC001RegisterAccountTest extends AbstractViewTest {
+
+	@Autowired
+	private JavaMailSender mailSender;
 
 	@Test
 	void register() {
@@ -61,6 +71,25 @@ class UC001RegisterAccountTest extends AbstractViewTest {
 
 		assertThat(find(Notification.class).all()).isEmpty();
 		assertThat(find(EmailField.class).withCaption("Email").single().isInvalid()).isTrue();
+	}
+
+	@Test
+	@UseCase(id = "UC-001", scenario = "A3: Confirmation e-mail cannot be sent")
+	void register_shows_message_when_mail_fails() {
+		doThrow(new MailSendException("Mail server down")).when(mailSender).send(any(SimpleMailMessage.class));
+		setupVaadin();
+
+		navigate(RegisterView.class);
+
+		test(find(TextField.class).withCaption("First Name").single()).setValue("Jim");
+		test(find(TextField.class).withCaption("Last Name").single()).setValue("Doe");
+		test(find(EmailField.class).withCaption("Email").single()).setValue("jim@doe.dev");
+		test(find(PasswordField.class).withCaption("Password").single()).setValue("pass");
+		test(find(Button.class).withText("Register").single()).click();
+
+		assertThat(test(find(Notification.class).single()).getText()).isEqualTo(
+				"The confirmation email could not be sent. Your account was not created. Please try again later.");
+		assertThat(find(EmailField.class).withCaption("Email").single().getValue()).isEqualTo("jim@doe.dev");
 	}
 
 }

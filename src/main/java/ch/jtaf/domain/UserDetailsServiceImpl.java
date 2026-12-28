@@ -15,7 +15,8 @@ import static ch.jtaf.db.tables.UserGroup.USER_GROUP;
 
 /**
  * Realizes UC-003 (Sign in), Step 4: loads the user from {@code SECURITY_USER}.
- * Unconfirmed users are returned as disabled (A2, BR-005).
+ * Unconfirmed users are returned as disabled (A2, BR-005). The e-mail is matched
+ * regardless of upper and lower case (BR-001).
  */
 // @formatter:off
 @Service
@@ -32,7 +33,10 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         var securityUserRecord = dslContext
             .selectFrom(SECURITY_USER)
-            .where(SECURITY_USER.EMAIL.eq(username))
+            .where(SECURITY_USER.EMAIL.equalIgnoreCase(username))
+            // Older accounts may differ only in upper and lower case: prefer the exact match
+            .orderBy(SECURITY_USER.EMAIL.eq(username).desc(), SECURITY_USER.ID)
+            .limit(1)
             .fetchOne();
 
         if (securityUserRecord != null) {

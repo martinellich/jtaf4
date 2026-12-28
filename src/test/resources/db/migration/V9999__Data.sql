@@ -2275,11 +2275,11 @@ INSERT INTO result (id, position, result, points, athlete_id, category_id, compe
 
 ALTER SEQUENCE result_seq RESTART WITH 1487;
 
-INSERT INTO security_group (id, name) VALUES(1, 'ADMIN');
-INSERT INTO security_group (id, name) VALUES(2, 'ACTUATOR');
-INSERT INTO security_group (id, name) VALUES(3, 'USER');
+-- The group USER (id 1) is created by V0003__Add_user_group.sql
+INSERT INTO security_group (id, name) VALUES(2, 'ADMIN');
+INSERT INTO security_group (id, name) VALUES(3, 'ACTUATOR');
 
-ALTER SEQUENCE security_group_seq RESTART WITH 3;
+ALTER SEQUENCE security_group_seq RESTART WITH 4;
 
 INSERT INTO security_user (id, first_name, last_name, email, secret, confirmation_id, confirmed) VALUES(2, 'Simon', 'Martinelli', 'simon@martinelli.ch', '$2a$10$UtIxsu6XdO5PEDDdXxCsc.gR94numqo4/VTS2sM3Q2krDcWJW/jby', '', true);
 INSERT INTO security_user (id, first_name, last_name, email, secret, confirmation_id, confirmed) VALUES(1, 'Susan', 'Miller', 'susan.miller@mail.com', '$2a$10$UtIxsu6XdO5PEDDdXxCsc.gR94numqo4/VTS2sM3Q2krDcWJW/jby', '', true);
@@ -2293,9 +2293,9 @@ INSERT INTO series (id, name, logo, hidden, locked, organization_id) VALUES(4, '
 
 ALTER SEQUENCE series_seq RESTART WITH 5;
 
-INSERT INTO user_group (user_id, group_id) VALUES(1, 1);
-INSERT INTO user_group (user_id, group_id) VALUES(2, 1);
+INSERT INTO user_group (user_id, group_id) VALUES(1, 2);
 INSERT INTO user_group (user_id, group_id) VALUES(2, 2);
+INSERT INTO user_group (user_id, group_id) VALUES(2, 3);
 
 INSERT INTO organization_user (organization_id, user_id) VALUES (1, 2);
 INSERT INTO organization_user (organization_id, user_id) VALUES (2, 2);

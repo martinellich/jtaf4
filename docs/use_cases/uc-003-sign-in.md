@@ -17,7 +17,7 @@
 1. Visitor opens the login overlay.
 2. System displays e-mail and password fields.
 3. Visitor enters credentials and submits.
-4. System verifies the credentials against `SECURITY_USER` via Spring Security.
+4. System verifies the credentials against `SECURITY_USER` via Spring Security. The e-mail is matched regardless of upper and lower case.
 5. System issues a stateless authentication cookie (JWT, `VaadinStatelessSecurityConfigurer`) and forwards the visitor to the originally requested page, falling back to the dashboard.
 6. Application drawer reveals the protected navigation links (shown for any signed-in user, independent of organization selection).
 
