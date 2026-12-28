@@ -16,10 +16,15 @@ import com.vaadin.flow.data.validator.EmailValidator;
 import com.vaadin.flow.router.HasDynamicTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.mail.MailException;
 
 @AnonymousAllowed
 @Route(value = "register")
 public class RegisterView extends VerticalLayout implements HasDynamicTitle {
+
+	private static final Logger LOGGER = LoggerFactory.getLogger(RegisterView.class);
 
 	public RegisterView(UserService userService) {
 		addClassName("p-xl");
@@ -74,6 +79,10 @@ public class RegisterView extends VerticalLayout implements HasDynamicTitle {
 			}
 			catch (UserAlreadyExistException _) {
 				Notification.show(getTranslation("User.already.exist"), 5000, Notification.Position.TOP_END);
+			}
+			catch (MailException ex) {
+				LOGGER.error("Could not send the confirmation email", ex);
+				Notification.show(getTranslation("Email.not.sent"), 5000, Notification.Position.TOP_END);
 			}
 		});
 

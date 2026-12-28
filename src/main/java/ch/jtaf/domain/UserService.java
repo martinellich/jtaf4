@@ -47,7 +47,7 @@ public class UserService {
         var count = dslContext
             .selectCount()
             .from(SECURITY_USER)
-            .where(SECURITY_USER.EMAIL.eq(email))
+            .where(SECURITY_USER.EMAIL.equalIgnoreCase(email))
             .fetchOneInto(Integer.class);
         if (count != null && count > 0) {
             throw new UserAlreadyExistException();
@@ -55,7 +55,7 @@ public class UserService {
         var user = dslContext.newRecord(SECURITY_USER);
         user.setFirstName(firstName);
         user.setLastName(lastName);
-        user.setEmail(email);
+        user.setEmail(email.toLowerCase(Locale.ROOT));
         user.setSecret(passwordEncoder.encode(password));
         user.setConfirmationId(UUID.randomUUID().toString());
         user.setConfirmed(false);
