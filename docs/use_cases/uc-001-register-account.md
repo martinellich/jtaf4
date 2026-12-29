@@ -21,7 +21,7 @@
 4. Visitor submits the form.
 5. System hashes the password, generates a confirmation token, and stores a new unconfirmed user.
 6. System assigns the user to the `USER` security group.
-7. System sends a confirmation e-mail containing a link with the token.
+7. System sends a confirmation e-mail (HTML with a plain text alternative) containing a link with the token.
 8. System notifies the visitor that the e-mail has been sent and navigates to the public dashboard.
 
 ## Alternative Flows
@@ -82,3 +82,7 @@ Every newly registered user receives the `USER` role. The group is created by th
 ### BR-078: Password confirmation
 
 The password is entered twice. The user is only created when both entries are identical.
+
+### BR-079: Language of the confirmation e-mail
+
+The confirmation e-mail is sent in the language the visitor uses on the registration page (German or English).
