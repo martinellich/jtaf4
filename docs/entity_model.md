@@ -56,6 +56,8 @@ Application user account that authenticates with e-mail and password.
 | secret          | Hashed password                                          | String    | 255              | Not Null              |
 | confirmation_id | Token sent by e-mail to verify the address               | String    | 255              | Optional              |
 | confirmed       | True once the account has been confirmed via e-mail link | Boolean   | 1                | Optional in DDL, Default: false |
+| password_reset_hash | Hash of the token in the current password reset link | String    | 64               | Optional, Unique      |
+| password_reset_expires_at | End of validity of the password reset link     | DateTime  | -                | Optional              |
 
 ### SECURITY_GROUP
 

@@ -26,11 +26,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.verify;
 
 /**
- * UC-001: Register account, Step 7.
+ * UC-001: Register account, Step 7, and UC-006: Reset password, Step 4.
  */
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
-class ConfirmationEmailTest {
+class AccountEmailTest {
 
 	private static final String LINK = "http://localhost:8484/confirm?cf=abc-123";
 
@@ -38,7 +38,7 @@ class ConfirmationEmailTest {
 	private JavaMailSender mailSender;
 
 	@Autowired
-	private ConfirmationEmail confirmationEmail;
+	private AccountEmail accountEmail;
 
 	@Test
 	@UseCase(id = "UC-001", businessRules = "BR-079")
@@ -76,9 +76,25 @@ class ConfirmationEmailTest {
 		});
 	}
 
-	private MimeMessage send(Locale locale) throws Exception {
-		confirmationEmail.send("peter@nodomain.xyz", "abc-123", locale);
+	@Test
+	@UseCase(id = "UC-006", businessRules = "BR-084")
+	void password_reset() throws Exception {
+		accountEmail.sendPasswordReset("peter@nodomain.xyz", "abc-123", Locale.GERMAN);
+		MimeMessage message = sentMessage();
 
+		String link = "http://localhost:8484/reset-password?token=abc-123";
+		assertThat(message.getSubject()).isEqualTo("JTAF: Neues Passwort setzen");
+		assertThat(content(message, "text/plain")).contains("Passwort vergessen?", link);
+		assertThat(content(message, "text/html")).contains("Neues Passwort setzen</a>", "href=\"" + link + "\"")
+			.doesNotContain("{{", "!de");
+	}
+
+	private MimeMessage send(Locale locale) throws Exception {
+		accountEmail.sendConfirmation("peter@nodomain.xyz", "abc-123", locale);
+		return sentMessage();
+	}
+
+	private MimeMessage sentMessage() throws Exception {
 		var preparator = ArgumentCaptor.forClass(MimeMessagePreparator.class);
 		verify(mailSender).send(preparator.capture());
 		var message = new MimeMessage(Session.getInstance(new Properties()));

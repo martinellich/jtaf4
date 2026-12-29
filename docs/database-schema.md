@@ -33,6 +33,8 @@ erDiagram
         varchar secret
         varchar confirmation_id
         boolean confirmed
+        varchar password_reset_hash UK
+        timestamptz password_reset_expires_at
     }
     
     security_group {

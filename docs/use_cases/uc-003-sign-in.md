@@ -47,6 +47,13 @@
 
 1. System forwards the visitor to the dashboard without re-prompting.
 
+### A4: Password forgotten
+
+**Trigger:** Step 3 — visitor does not know the password.
+**Flow:**
+
+1. Visitor chooses "Forgot password" and continues with UC-006.
+
 ## Postconditions
 
 ### Success Postconditions

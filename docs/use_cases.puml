@@ -16,6 +16,7 @@ rectangle "JTAF" {
         usecase "UC-003\nSign in" as UC003
         usecase "UC-004\nSign out" as UC004
         usecase "UC-005\nSwitch language" as UC005
+        usecase "UC-006\nReset password" as UC006
     }
 
     package "Organization" {
@@ -86,6 +87,7 @@ visitor --> UC001
 visitor --> UC002
 visitor --> UC003
 visitor --> UC005
+visitor --> UC006
 visitor --> UC090
 visitor --> UC091
 visitor --> UC092
@@ -138,6 +140,8 @@ user --> UC099
 
 ' --- System actor ---
 UC001 ..> system : <<send confirmation e-mail>>
+UC006 ..> system : <<send reset e-mail>>
+UC006 ..> UC003 : <<extend>>
 UC080 ..> UC084 : <<include>>
 UC085 ..> UC072 : <<include>>
 UC086 ..> UC080 : <<extend>>

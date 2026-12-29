@@ -10,7 +10,8 @@ import java.io.Serial;
 
 /**
  * Realizes UC-003 (Sign in): the login overlay (Steps 1-3), the localized error state for
- * {@code ?error} (A1) and the forward of already signed-in visitors (A3).
+ * {@code ?error} (A1), the forward of already signed-in visitors (A3) and the link to
+ * UC-006 (A4).
  */
 @Route
 @PageTitle("JTAF - Login")
@@ -36,6 +37,7 @@ public class LoginView extends LoginOverlay implements AfterNavigationObserver, 
 		i18n.getForm().setTitle(getTranslation("Sign.in"));
 		i18n.getForm().setUsername(getTranslation("Email"));
 		i18n.getForm().setPassword(getTranslation("Password"));
+		i18n.getForm().setForgotPassword(getTranslation("Forgot.password"));
 
 		i18n.setErrorMessage(new LoginI18n.ErrorMessage());
 		i18n.getErrorMessage().setTitle(getTranslation("Auth.ErrorTitle"));
@@ -43,7 +45,7 @@ public class LoginView extends LoginOverlay implements AfterNavigationObserver, 
 
 		setI18n(i18n);
 
-		setForgotPasswordButtonVisible(false);
+		addForgotPasswordListener(_ -> UI.getCurrent().navigate(ForgotPasswordView.class));
 
 		setAction("login");
 

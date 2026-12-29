@@ -10,7 +10,6 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import static ch.jtaf.db.tables.SecurityGroup.SECURITY_GROUP;
-import static ch.jtaf.db.tables.SecurityUser.SECURITY_USER;
 import static ch.jtaf.db.tables.UserGroup.USER_GROUP;
 
 /**
@@ -25,19 +24,16 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
     private final DSLContext dslContext;
 
-    public UserDetailsServiceImpl(DSLContext dslContext) {
+    private final SecurityUserDAO securityUserDAO;
+
+    public UserDetailsServiceImpl(DSLContext dslContext, SecurityUserDAO securityUserDAO) {
         this.dslContext = dslContext;
+        this.securityUserDAO = securityUserDAO;
     }
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        var securityUserRecord = dslContext
-            .selectFrom(SECURITY_USER)
-            .where(SECURITY_USER.EMAIL.equalIgnoreCase(username))
-            // Older accounts may differ only in upper and lower case: prefer the exact match
-            .orderBy(SECURITY_USER.EMAIL.eq(username).desc(), SECURITY_USER.ID)
-            .limit(1)
-            .fetchOne();
+        var securityUserRecord = securityUserDAO.findByEmail(username).orElse(null);
 
         if (securityUserRecord != null) {
             var groups = dslContext

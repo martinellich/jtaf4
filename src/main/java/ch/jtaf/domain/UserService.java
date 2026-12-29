@@ -20,12 +20,12 @@ public class UserService {
 
 	private final PasswordEncoder passwordEncoder;
 
-	private final ConfirmationEmail confirmationEmail;
+	private final AccountEmail accountEmail;
 
-	public UserService(DSLContext dslContext, PasswordEncoder passwordEncoder, ConfirmationEmail confirmationEmail) {
+	public UserService(DSLContext dslContext, PasswordEncoder passwordEncoder, AccountEmail accountEmail) {
 		this.dslContext = dslContext;
 		this.passwordEncoder = passwordEncoder;
-		this.confirmationEmail = confirmationEmail;
+		this.accountEmail = accountEmail;
 	}
 
 	// @formatter:off
@@ -58,7 +58,7 @@ public class UserService {
             userGroup.setGroupId(group.getId());
             userGroup.store();
 
-            confirmationEmail.send(user.getEmail(), user.getConfirmationId(), locale);
+            accountEmail.sendConfirmation(user.getEmail(), user.getConfirmationId(), locale);
 
             return user;
         }
