@@ -16,7 +16,7 @@
 ## Main Success Scenario
 
 1. Visitor opens the registration form.
-2. System displays fields for first name, last name, e-mail, and password.
+2. System displays fields for first name, last name, e-mail, password, and password confirmation.
 3. Visitor fills in all required fields.
 4. Visitor submits the form.
 5. System hashes the password, generates a confirmation token, and stores a new unconfirmed user.
@@ -37,7 +37,7 @@
 
 ### A2: Required field missing or invalid
 
-**Trigger:** Step 4 — first name, last name, e-mail, or password is empty, or the e-mail is not a valid address.
+**Trigger:** Step 4 — first name, last name, e-mail, password, or password confirmation is empty, the e-mail is not a valid address, or the two passwords differ.
 **Flow:**
 
 1. System marks the invalid fields; the user is not created.
@@ -78,3 +78,7 @@ Passwords are stored as BCrypt hashes; the plain text is never persisted.
 ### BR-003: Default role
 
 Every newly registered user receives the `USER` role. The group is created by the database migration.
+
+### BR-078: Password confirmation
+
+The password is entered twice. The user is only created when both entries are identical.

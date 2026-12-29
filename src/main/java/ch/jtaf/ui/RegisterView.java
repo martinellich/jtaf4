@@ -49,6 +49,10 @@ public class RegisterView extends VerticalLayout implements HasDynamicTitle {
 		password.setAutoselect(true);
 		password.setRequired(true);
 
+		var passwordConfirmation = new PasswordField(getTranslation("Password.confirm"));
+		passwordConfirmation.setAutoselect(true);
+		passwordConfirmation.setRequired(true);
+
 		var binder = new Binder<Registration>();
 		binder.forField(firstName)
 			.withValidator(new NotEmptyValidator(this))
@@ -63,6 +67,16 @@ public class RegisterView extends VerticalLayout implements HasDynamicTitle {
 		binder.forField(password)
 			.withValidator(new NotEmptyValidator(this))
 			.bind(Registration::getPassword, Registration::setPassword);
+		var passwordConfirmationBinding = binder.forField(passwordConfirmation)
+			.withValidator(new NotEmptyValidator(this))
+			.withValidator(value -> value.equals(password.getValue()), getTranslation("Password.mismatch"))
+			.bind(Registration::getPasswordConfirmation, Registration::setPasswordConfirmation);
+		// Do not show an error before the visitor has reached the second field
+		password.addValueChangeListener(_ -> {
+			if (!passwordConfirmation.isEmpty()) {
+				passwordConfirmationBinding.validate();
+			}
+		});
 		binder.setBean(new Registration());
 
 		var register = new Button(getTranslation("Register"), e -> {
@@ -86,7 +100,8 @@ public class RegisterView extends VerticalLayout implements HasDynamicTitle {
 			}
 		});
 
-		formLayout.add(firstName, lastName, email, password, register);
+		formLayout.add(firstName, lastName, email, password, passwordConfirmation, register);
+		formLayout.setColspan(email, 2);
 
 		firstName.focus();
 	}
@@ -105,6 +120,8 @@ public class RegisterView extends VerticalLayout implements HasDynamicTitle {
 		private String email = "";
 
 		private String password = "";
+
+		private String passwordConfirmation = "";
 
 		String getFirstName() {
 			return firstName;
@@ -136,6 +153,14 @@ public class RegisterView extends VerticalLayout implements HasDynamicTitle {
 
 		void setPassword(String password) {
 			this.password = password;
+		}
+
+		String getPasswordConfirmation() {
+			return passwordConfirmation;
+		}
+
+		void setPasswordConfirmation(String passwordConfirmation) {
+			this.passwordConfirmation = passwordConfirmation;
 		}
 
 	}

@@ -38,6 +38,7 @@ class UC001RegisterAccountTest extends AbstractViewTest {
 		test(find(TextField.class).withCaption("Last Name").single()).setValue("Doe");
 		test(find(EmailField.class).withCaption("Email").single()).setValue("john@doe.dev");
 		test(find(PasswordField.class).withCaption("Password").single()).setValue("pass");
+		test(find(PasswordField.class).withCaption("Confirm Password").single()).setValue("pass");
 		test(find(Button.class).withText("Register").single()).click();
 
 		Notification notification = find(Notification.class).single();
@@ -67,6 +68,7 @@ class UC001RegisterAccountTest extends AbstractViewTest {
 		test(find(TextField.class).withCaption("Last Name").single()).setValue("Doe");
 		test(find(EmailField.class).withCaption("Email").single()).setValue("not-an-email");
 		test(find(PasswordField.class).withCaption("Password").single()).setValue("pass");
+		test(find(PasswordField.class).withCaption("Confirm Password").single()).setValue("pass");
 		test(find(Button.class).withText("Register").single()).click();
 
 		assertThat(find(Notification.class).all()).isEmpty();
@@ -85,11 +87,51 @@ class UC001RegisterAccountTest extends AbstractViewTest {
 		test(find(TextField.class).withCaption("Last Name").single()).setValue("Doe");
 		test(find(EmailField.class).withCaption("Email").single()).setValue("jim@doe.dev");
 		test(find(PasswordField.class).withCaption("Password").single()).setValue("pass");
+		test(find(PasswordField.class).withCaption("Confirm Password").single()).setValue("pass");
 		test(find(Button.class).withText("Register").single()).click();
 
 		assertThat(test(find(Notification.class).single()).getText()).isEqualTo(
 				"The confirmation email could not be sent. Your account was not created. Please try again later.");
 		assertThat(find(EmailField.class).withCaption("Email").single().getValue()).isEqualTo("jim@doe.dev");
+	}
+
+	@Test
+	@UseCase(id = "UC-001", scenario = "A2: Required field missing or invalid", businessRules = "BR-078")
+	void register_with_different_passwords_is_blocked() {
+		setupVaadin();
+
+		navigate(RegisterView.class);
+
+		test(find(TextField.class).withCaption("First Name").single()).setValue("Jane");
+		test(find(TextField.class).withCaption("Last Name").single()).setValue("Roe");
+		test(find(EmailField.class).withCaption("Email").single()).setValue("jane@roe.dev");
+		test(find(PasswordField.class).withCaption("Password").single()).setValue("pass");
+		test(find(PasswordField.class).withCaption("Confirm Password").single()).setValue("other");
+		test(find(Button.class).withText("Register").single()).click();
+
+		assertThat(find(Notification.class).all()).isEmpty();
+		PasswordField confirmation = find(PasswordField.class).withCaption("Confirm Password").single();
+		assertThat(confirmation.isInvalid()).isTrue();
+		assertThat(confirmation.getErrorMessage()).isEqualTo("The passwords do not match");
+	}
+
+	@Test
+	@UseCase(id = "UC-001", scenario = "A2: Required field missing or invalid", businessRules = "BR-078")
+	void correcting_the_first_password_clears_the_error() {
+		setupVaadin();
+
+		navigate(RegisterView.class);
+
+		PasswordField password = find(PasswordField.class).withCaption("Password").single();
+		PasswordField confirmation = find(PasswordField.class).withCaption("Confirm Password").single();
+		test(password).setValue("pas");
+		assertThat(confirmation.isInvalid()).isFalse();
+		test(confirmation).setValue("pass");
+		assertThat(confirmation.isInvalid()).isTrue();
+
+		test(password).setValue("pass");
+
+		assertThat(confirmation.isInvalid()).isFalse();
 	}
 
 }
