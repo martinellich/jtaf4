@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="{{language}}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{title}}</title>
+</head>
+<!-- Mail clients support only basic HTML: layout with tables and inline styles -->
+<body style="margin:0;padding:0;background-color:#f3f4f6;font-family:Arial,Helvetica,sans-serif;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f3f4f6;">
+    <tr>
+        <td align="center" style="padding:32px 16px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                   style="max-width:560px;background-color:#ffffff;border-top:4px solid #ffb319;">
+                <tr>
+                    <td style="padding:16px 32px 0 16px;">
+                        <img src="cid:logo" width="204" height="88" alt="JTAF" style="display:block;border:0;">
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding:8px 32px 0 32px;color:#1f2937;">
+                        <h1 style="margin:0 0 16px 0;font-size:24px;line-height:32px;">{{title}}</h1>
+                        <p style="margin:0 0 24px 0;font-size:16px;line-height:24px;">{{text}}</p>
+                        <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                            <tr>
+                                <td bgcolor="#ffb319" style="border-radius:6px;">
+                                    <a href="{{link}}"
+                                       style="display:inline-block;padding:14px 28px;font-size:16px;font-weight:bold;color:#1f2937;text-decoration:none;">{{button}}</a>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding:24px 32px 32px 32px;color:#4b5563;font-size:14px;line-height:20px;">
+                        <p style="margin:0 0 4px 0;">{{fallback}}</p>
+                        <p style="margin:0 0 24px 0;word-break:break-all;"><a href="{{link}}" style="color:#4b5563;">{{link}}</a></p>
+                        <p style="margin:0;">{{ignore}}</p>
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>

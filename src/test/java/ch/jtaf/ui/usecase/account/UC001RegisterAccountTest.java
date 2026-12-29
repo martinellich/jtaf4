@@ -11,8 +11,8 @@ import com.vaadin.flow.component.textfield.TextField;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.MailSendException;
-import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessagePreparator;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -78,7 +78,7 @@ class UC001RegisterAccountTest extends AbstractViewTest {
 	@Test
 	@UseCase(id = "UC-001", scenario = "A3: Confirmation e-mail cannot be sent")
 	void register_shows_message_when_mail_fails() {
-		doThrow(new MailSendException("Mail server down")).when(mailSender).send(any(SimpleMailMessage.class));
+		doThrow(new MailSendException("Mail server down")).when(mailSender).send(any(MimeMessagePreparator.class));
 		setupVaadin();
 
 		navigate(RegisterView.class);

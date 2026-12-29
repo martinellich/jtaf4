@@ -1,11 +1,7 @@
 package ch.jtaf.domain;
 
 import ch.jtaf.db.tables.records.SecurityUserRecord;
-import com.vaadin.flow.i18n.I18NProvider;
 import org.jooq.DSLContext;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,19 +20,12 @@ public class UserService {
 
 	private final PasswordEncoder passwordEncoder;
 
-	private final JavaMailSender mailSender;
+	private final ConfirmationEmail confirmationEmail;
 
-	private final I18NProvider i18n;
-
-	private final String publicAddress;
-
-	public UserService(DSLContext dslContext, PasswordEncoder passwordEncoder, JavaMailSender mailSender,
-			I18NProvider i18n, @Value("${jtaf.public.address}") String publicAddress) {
+	public UserService(DSLContext dslContext, PasswordEncoder passwordEncoder, ConfirmationEmail confirmationEmail) {
 		this.dslContext = dslContext;
 		this.passwordEncoder = passwordEncoder;
-		this.mailSender = mailSender;
-		this.i18n = i18n;
-		this.publicAddress = publicAddress;
+		this.confirmationEmail = confirmationEmail;
 	}
 
 	// @formatter:off
@@ -69,7 +58,7 @@ public class UserService {
             userGroup.setGroupId(group.getId());
             userGroup.store();
 
-            sendConfirmationEmail(user, locale);
+            confirmationEmail.send(user.getEmail(), user.getConfirmationId(), locale);
 
             return user;
         }
@@ -78,15 +67,6 @@ public class UserService {
         }
     }
     // @formatter:on
-
-	public void sendConfirmationEmail(SecurityUserRecord user, Locale locale) {
-		var message = new SimpleMailMessage();
-		message.setFrom("no-reply@jtaf.ch");
-		message.setTo(user.getEmail());
-		message.setSubject(i18n.getTranslation("Confirm.Email.Subject", locale));
-		message.setText(i18n.getTranslation("Confirm.Email.Body", locale, publicAddress, user.getConfirmationId()));
-		mailSender.send(message);
-	}
 
 	// @formatter:off
     @Transactional

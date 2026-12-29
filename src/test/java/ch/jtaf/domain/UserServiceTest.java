@@ -8,8 +8,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.mail.MailSendException;
-import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessagePreparator;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.Locale;
@@ -86,7 +86,7 @@ class UserServiceTest {
 	void user_is_not_created_when_mail_fails() {
 		doThrow(new MailSendException("Mail server down")).doNothing()
 			.when(javaMailSender)
-			.send(any(SimpleMailMessage.class));
+			.send(any(MimeMessagePreparator.class));
 
 		assertThatExceptionOfType(MailSendException.class).isThrownBy(
 				() -> userService.createUser("Pia", "Muster", "pia.muster@nodomain.xyz", "pass", Locale.GERMAN));
