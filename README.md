@@ -40,7 +40,11 @@ JTAF is available as Software-as-a-Service (SaaS) in the cloud! https://www.jtaf
 
 - Changes are made on short-lived branches and merged into `main` with a pull request.
 - Every green build on `main` is deployed to the test environment.
-- A release is a tag on `main`. Pushing the tag deploys to production, and the tag is the version of the release:
+- A release is a tag on `main`, and the tag is the version of the release. To release `main` to production, open
+  [Actions > Release](https://github.com/martinellich/jtaf4/actions/workflows/release.yml), choose "Run workflow" on
+  `main` and select which part of the version to increase (patch, minor or major). The workflow builds the application,
+  creates the tag and deploys. If the deployment fails, re-run the failed job; it keeps the version.
+- Pushing a tag by hand does the same:
 
   ```bash
   git switch main && git pull

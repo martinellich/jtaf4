@@ -1,21 +1,85 @@
 name: Release
 
-# Pushing a tag such as 4.15.0 releases that commit to production
+# Two ways to release to production:
+# - "Run workflow" on the Actions page: releases main and creates the tag
+# - Pushing a tag such as 4.15.0: releases the tagged commit
 on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: 'Which part of the version to increase'
+        type: choice
+        required: true
+        default: minor
+        options:
+          - patch
+          - minor
+          - major
   push:
     tags:
       - "*.*.*"
+
+# Never run two releases at once
+concurrency: release
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     permissions:
-      contents: 'read'
+      contents: 'write'  # push the release tag
       id-token: 'write'
 
     steps:
+      # The full history is needed to find the last release tag
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # The tag is the only place where the release version is defined. After a
+      # manual start it does not exist yet, so the version is the last release
+      # plus the chosen increase.
+      - name: Determine version
+        id: version
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+            VERSION="$GITHUB_REF_NAME"
+          else
+            if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+              echo "::error::Only main can be released manually. For a hotfix branch, push a tag."
+              exit 1
+            fi
+            LAST_RELEASE=$(git describe --tags --abbrev=0 --match '[0-9]*.[0-9]*.[0-9]*')
+            if [[ ! "$LAST_RELEASE" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+              echo "::error::The last tag $LAST_RELEASE is not a version like 4.15.0"
+              exit 1
+            fi
+            MAJOR=${BASH_REMATCH[1]} MINOR=${BASH_REMATCH[2]} PATCH=${BASH_REMATCH[3]}
+            if [[ "$(git rev-parse "$LAST_RELEASE^{commit}")" == "$(git rev-parse HEAD)" ]]; then
+              # A re-run after a failed deploy finds the tag of its first attempt
+              if [[ "$GITHUB_RUN_ATTEMPT" == "1" ]]; then
+                echo "::error::Nothing to release, this commit is already released as $LAST_RELEASE"
+                exit 1
+              fi
+              VERSION="$LAST_RELEASE"
+            else
+              case "$BUMP" in
+                major) VERSION="$((MAJOR + 1)).0.0" ;;
+                minor) VERSION="$MAJOR.$((MINOR + 1)).0" ;;
+                patch) VERSION="$MAJOR.$MINOR.$((PATCH + 1))" ;;
+                *) echo "::error::Unknown increase '$BUMP'"; exit 1 ;;
+              esac
+              if git rev-parse -q --verify "refs/tags/$VERSION" > /dev/null; then
+                echo "::error::Tag $VERSION already exists. Is a hotfix not merged into main yet?"
+                exit 1
+              fi
+            fi
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Release $VERSION" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Set up JDK 25
         uses: actions/setup-java@v6
@@ -31,13 +95,31 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-maven-
 
-      # The tag is the only place where the release version is defined; the
-      # version in pom.xml is a placeholder
-      - name: Set version from tag
-        run: ./mvnw -B versions:set -DnewVersion="$GITHUB_REF_NAME" -DgenerateBackupPoms=false
+      # The version in pom.xml is a placeholder
+      - name: Set version
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: ./mvnw -B versions:set -DnewVersion="$VERSION" -DgenerateBackupPoms=false
 
       - name: Maven Build
         run: ./mvnw -B clean package -Pproduction
+
+      # Only after a green build. A tag pushed with the GITHUB_TOKEN does not
+      # start another workflow run, so this does not release twice.
+      - name: Create the release tag
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          if git rev-parse -q --verify "refs/tags/$VERSION" > /dev/null; then
+            echo "Tag $VERSION already exists from an earlier attempt"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$VERSION" -m "Release $VERSION"
+          git push origin "refs/tags/$VERSION"
 
       - name: Set up flyctl
         uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1 # v1.6
