@@ -11,6 +11,7 @@ The use case catalogue below is reverse-engineered from the JTAF source code (Va
 | UC-003 | [Sign in](uc-003-sign-in.md)                     | Visitor         |
 | UC-004 | [Sign out](uc-004-sign-out.md)                   | Registered User |
 | UC-005 | [Switch language](uc-005-switch-language.md)     | Visitor         |
+| UC-006 | [Reset password](uc-006-reset-password.md)       | Visitor         |
 
 ## Organization
 

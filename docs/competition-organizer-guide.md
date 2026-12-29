@@ -490,7 +490,7 @@ If you receive the registrations as a spreadsheet, import them in one step:
 - Check for email confirmation if new account
 - Clear browser cache and cookies
 - Try different browser or incognito mode
-- Contact system administrator for password reset
+- Use "Forgot password" on the login page to set a new password
 
 **Problem**: Cannot access organization data
 **Solutions**:
